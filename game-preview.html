@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数独滑块 - 游戏界面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* 顶部功能按钮区 */
+        .top-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px 10px;
+        }
+
+        .left-buttons, .right-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .function-btn {
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .function-btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-icon {
+            font-size: 16px;
+        }
+
+        /* 资源显示区 */
+        .resources-area {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 0 30px 15px;
+        }
+
+        .resource-bar {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 25px;
+            padding: 4px 15px 4px 4px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            min-width: 120px;
+        }
+
+        .resource-icon-bg {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+        }
+
+        .star-bg {
+            background: linear-gradient(135deg, #ff9500, #ff6b00);
+        }
+
+        .diamond-bg {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+        }
+
+        .resource-icon {
+            font-size: 14px;
+            color: white;
+        }
+
+        .resource-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .resource-count {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .add-btn {
+            width: 20px;
+            height: 20px;
+            background: #4CAF50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .add-text {
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* 中间功能区 */
+        .middle-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 30px 20px;
+        }
+
+        .countdown-area {
+            flex: 1;
+            text-align: center;
+        }
+
+        .countdown-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-functions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .skin-btn {
+            width: 40px;
+            height: 40px;
+            background: #ffd700;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+        .skin-icon {
+            font-size: 18px;
+        }
+
+        .level-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .level-arrow {
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .level-arrow:hover {
+            transform: scale(1.05);
+        }
+
+        .arrow-text {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .lottery-btn {
+            position: relative;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 6px 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+        }
+
+        .lottery-text {
+            font-size: 14px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .close-lottery {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            width: 18px;
+            height: 18px;
+            background: #ff4757;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* 游戏主体区域 */
+        .game-main {
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+
+        /* 列提示 */
+        .column-hints {
+            display: flex;
+            margin-bottom: 8px;
+            padding-left: 60px;
+        }
+
+        .col-hint-item {
+            flex: 1;
+            min-height: 40px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 5px 2px;
+        }
+
+        .hint-numbers {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .hint-number {
+            font-size: 12px;
+            font-weight: 600;
+            color: #8B4513;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 2px 4px;
+            border-radius: 3px;
+            min-width: 12px;
+            text-align: center;
+        }
+
+        /* 棋盘容器 */
+        .board-container {
+            display: flex;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 8px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 行提示 */
+        .row-hints {
+            width: 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-right: 8px;
+        }
+
+        .row-hint-item {
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .row-hint-item.highlight .hint-bg {
+            background: #90EE90;
+        }
+
+        .hint-bg {
+            background: #E6E6FA;
+            border-radius: 4px;
+            padding: 2px 6px;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .hint-text {
+            font-size: 12px;
+            font-weight: 600;
+            color: #8B4513;
+        }
+
+        /* 游戏棋盘 */
+        .game-board {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 3px solid #4CAF50;
+        }
+
+        .board-row {
+            display: flex;
+            gap: 2px;
+        }
+
+        .board-cell {
+            flex: 1;
+            height: 24px;
+            background: #FFF8DC;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            position: relative;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+
+        .board-cell:hover {
+            background: #f0f0f0;
+        }
+
+        .board-cell.filled {
+            background: #2C3E50;
+        }
+
+        .board-cell.error {
+            background: #FFF8DC;
+            position: relative;
+        }
+
+        .board-cell.selected {
+            box-shadow: inset 0 0 0 2px #3498db;
+        }
+
+        .error-mark {
+            font-size: 16px;
+            color: #e74c3c;
+            font-weight: 700;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* 底部控制区 */
+        .bottom-controls {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 30px;
+            gap: 30px;
+        }
+
+        .control-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 圆形按钮 */
+        .btn-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-circle:active {
+            transform: scale(0.95);
+        }
+
+        .orange-btn {
+            background: linear-gradient(135deg, #ff9500, #ff6b00);
+        }
+
+        .green-btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        /* 椭圆形按钮 */
+        .btn-oval {
+            width: 120px;
+            height: 70px;
+            border-radius: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-oval:active {
+            transform: scale(0.95);
+        }
+
+        .mode-icon-left, .mode-icon-right {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .mode-icon {
+            font-size: 20px;
+            color: white;
+            font-weight: 700;
+        }
+
+        .control-icon {
+            font-size: 24px;
+            color: white;
+            font-weight: 700;
+        }
+
+        /* 提示按钮成本标记 */
+        .hint-cost-badge {
+            position: absolute;
+            bottom: -6px;
+            right: -6px;
+            background: #FFD700;
+            border-radius: 12px;
+            padding: 3px 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .cost-text {
+            font-size: 12px;
+            color: #333;
+            font-weight: 700;
+        }
+
+        /* 弹窗样式 */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .popup-overlay.show {
+            display: flex;
+        }
+
+        .popup-content {
+            background: white;
+            border-radius: 20px;
+            width: 80%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 20px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .popup-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .close-btn {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .popup-body {
+            padding: 20px;
+        }
+
+        .popup-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .popup-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .popup-btn {
+            flex: 1;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .popup-btn.primary {
+            background: #5865f2;
+            color: white;
+        }
+
+        .popup-btn.secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #dee2e6;
+        }
+
+        .popup-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 0;
+            }
+            
+            .board-cell {
+                height: 20px;
+            }
+            
+            .btn-circle {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .btn-oval {
+                width: 100px;
+                height: 60px;
+            }
+            
+            .bottom-controls {
+                padding: 20px;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- 顶部功能按钮区 -->
+        <div class="top-buttons">
+            <div class="left-buttons">
+                <div class="function-btn settings-btn" onclick="showPopup('设置', '音效开关：开启/关闭音效，定制你的视听体验\\n音乐开关：切换背景音乐，沉浸不同氛围\\n画质调整：适配设备性能，选择清晰/流畅画质')">
+                    <span class="btn-icon">⚙️</span>
+                </div>
+            </div>
+            
+            <div class="right-buttons">
+                <div class="function-btn" onclick="showToast('用户中心开发中...')">
+                    <span class="btn-icon">👤</span>
+                </div>
+                <div class="function-btn" onclick="showToast('菜单功能开发中...')">
+                    <span class="btn-icon">⋯</span>
+                </div>
+                <div class="function-btn" onclick="showToast('录制功能开发中...')">
+                    <span class="btn-icon">⏺</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 资源显示区 -->
+        <div class="resources-area">
+            <div class="resource-bar star-bar">
+                <div class="resource-icon-bg star-bg">
+                    <span class="resource-icon">⭐</span>
+                </div>
+                <div class="resource-content">
+                    <span class="resource-count" id="starCount">395</span>
+                </div>
+                <div class="add-btn" onclick="showPopup('购买六角星', '消耗钻石购买六角星，助力轻松闯关～')">
+                    <span class="add-text">+</span>
+                </div>
+            </div>
+            
+            <div class="resource-bar diamond-bar">
+                <div class="resource-icon-bg diamond-bg">
+                    <span class="resource-icon">💎</span>
+                </div>
+                <div class="resource-content">
+                    <span class="resource-count" id="diamondCount">14</span>
+                </div>
+                <div class="add-btn" onclick="showPopup('获取钻石', '完成每日任务、挑战关卡，或直接购买，快速积累钻石！')">
+                    <span class="add-text">+</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 倒计时和功能区 -->
+        <div class="middle-section">
+            <div class="countdown-area">
+                <span class="countdown-text" id="countdown">09:57</span>
+            </div>
+            
+            <div class="game-functions">
+                <div class="skin-btn" onclick="showPopup('皮肤商店', '更换棋盘、方块皮肤，让数独更具个性！')">
+                    <span class="skin-icon">👕</span>
+                </div>
+                
+                <div class="level-controls">
+                    <div class="level-arrow" onclick="prevLevel()">
+                        <span class="arrow-text">↩</span>
+                    </div>
+                    <div class="level-arrow" onclick="nextLevel()">
+                        <span class="arrow-text">↪</span>
+                    </div>
+                </div>
+                
+                <div class="lottery-btn" onclick="showPopup('抽奖活动', '参与抽奖，有机会赢取手机、游戏道具等丰厚奖励！消耗钻石/六角星参与，试试手气～')">
+                    <div class="lottery-icon">
+                        <span class="lottery-text">抽手机</span>
+                    </div>
+                    <div class="close-lottery" onclick="event.stopPropagation(); showToast('关闭抽奖提示')">
+                        <span>×</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏主体区域 -->
+        <div class="game-main">
+            <!-- 列提示 -->
+            <div class="column-hints" id="columnHints">
+                <!-- 动态生成 -->
+            </div>
+
+            <!-- 棋盘和行提示 -->
+            <div class="board-container">
+                <!-- 行提示 -->
+                <div class="row-hints" id="rowHints">
+                    <!-- 动态生成 -->
+                </div>
+
+                <!-- 游戏棋盘 -->
+                <div class="game-board" id="gameBoard">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部操作按钮 -->
+        <div class="bottom-controls">
+            <div class="control-button undo-btn" onclick="undo()">
+                <div class="btn-circle orange-btn">
+                    <span class="control-icon">↶</span>
+                </div>
+            </div>
+
+            <div class="control-button mode-btn" onclick="toggleMode()">
+                <div class="btn-oval orange-btn">
+                    <div class="mode-icon-left">
+                        <span class="mode-icon">■</span>
+                    </div>
+                    <div class="mode-icon-right">
+                        <span class="mode-icon">×</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-button hint-btn" onclick="getHint()">
+                <div class="btn-circle green-btn">
+                    <span class="control-icon">💡</span>
+                    <div class="hint-cost-badge">
+                        <span class="cost-text">100</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 弹窗 -->
+        <div class="popup-overlay" id="popup">
+            <div class="popup-content">
+                <div class="popup-header">
+                    <span class="popup-title" id="popupTitle">标题</span>
+                    <div class="close-btn" onclick="closePopup()">×</div>
+                </div>
+                <div class="popup-body">
+                    <div class="popup-text" id="popupText">内容</div>
+                    <div class="popup-buttons">
+                        <button class="popup-btn primary" onclick="closePopup()">确定</button>
+                        <button class="popup-btn secondary" onclick="closePopup()">取消</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏数据
+        let gameData = {
+            starCount: 395,
+            diamondCount: 14,
+            timeLeft: 597, // 9分57秒
+            currentLevel: 1,
+            currentMode: 'fill', // 'fill' 或 'clear'
+            selectedCell: { row: -1, col: -1 },
+            operationHistory: [],
+            
+            // 提示数据
+            columnHints: ['2', '2', '1 1', '2 1', '1 5', '8 1', '9', '8', '7', '4', '1', '1'],
+            rowHints: ['2', '1 2', '4', '1 4', '4', '5', '2 5', '2 4', '2 4', '6', '3', '4'],
+            
+            // 棋盘数据
+            gameBoard: []
+        };
+
+        // 初始化游戏
+        function initGame() {
+            initGameBoard();
+            initHints();
+            startTimer();
+            
+            // 添加一些示例错误标记
+            setTimeout(() => {
+                addSampleErrors();
+            }, 2000);
+        }
+
+        // 初始化棋盘
+        function initGameBoard() {
+            const size = 12;
+            gameData.gameBoard = Array(size).fill(null).map(() => 
+                Array(size).fill(null).map(() => ({
+                    filled: false,
+                    error: false
+                }))
+            );
+            
+            renderGameBoard();
+        }
+
+        // 初始化提示
+        function initHints() {
+            renderColumnHints();
+            renderRowHints();
+        }
+
+        // 渲染列提示
+        function renderColumnHints() {
+            const container = document.getElementById('columnHints');
+            container.innerHTML = '<div class="hint-spacer"></div>';
+            
+            gameData.columnHints.forEach(hint => {
+                const hintItem = document.createElement('div');
+                hintItem.className = 'col-hint-item';
+                
+                const hintNumbers = document.createElement('div');
+                hintNumbers.className = 'hint-numbers';
+                
+                hint.split(' ').forEach(num => {
+                    const numSpan = document.createElement('span');
+                    numSpan.className = 'hint-number';
+                    numSpan.textContent = num;
+                    hintNumbers.appendChild(numSpan);
+                });
+                
+                hintItem.appendChild(hintNumbers);
+                container.appendChild(hintItem);
+            });
+        }
+
+        // 渲染行提示
+        function renderRowHints() {
+            const container = document.getElementById('rowHints');
+            container.innerHTML = '';
+            
+            gameData.rowHints.forEach((hint, index) => {
+                const hintItem = document.createElement('div');
+                hintItem.className = 'row-hint-item';
+                if (index === 1 || index === 3) {
+                    hintItem.classList.add('highlight');
+                }
+                
+                const hintBg = document.createElement('div');
+                hintBg.className = 'hint-bg';
+                
+                const hintText = document.createElement('span');
+                hintText.className = 'hint-text';
+                hintText.textContent = hint;
+                
+                hintBg.appendChild(hintText);
+                hintItem.appendChild(hintBg);
+                container.appendChild(hintItem);
+            });
+        }
+
+        // 渲染游戏棋盘
+        function renderGameBoard() {
+            const container = document.getElementById('gameBoard');
+            container.innerHTML = '';
+            
+            gameData.gameBoard.forEach((row, rowIndex) => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'board-row';
+                
+                row.forEach((cell, colIndex) => {
+                    const cellDiv = document.createElement('div');
+                    cellDiv.className = 'board-cell';
+                    if (cell.filled) cellDiv.classList.add('filled');
+                    if (cell.error) cellDiv.classList.add('error');
+                    if (gameData.selectedCell.row === rowIndex && gameData.selectedCell.col === colIndex) {
+                        cellDiv.classList.add('selected');
+                    }
+                    
+                    if (cell.error) {
+                        const errorMark = document.createElement('span');
+                        errorMark.className = 'error-mark';
+                        errorMark.textContent = '×';
+                        cellDiv.appendChild(errorMark);
+                    }
+                    
+                    cellDiv.addEventListener('click', () => onCellClick(rowIndex, colIndex));
+                    rowDiv.appendChild(cellDiv);
+                });
+                
+                container.appendChild(rowDiv);
+            });
+        }
+
+        // 格子点击事件
+        function onCellClick(row, col) {
+            gameData.selectedCell = { row, col };
+            operateCell(row, col);
+        }
+
+        // 操作格子
+        function operateCell(row, col) {
+            const cell = gameData.gameBoard[row][col];
+            const oldState = { ...cell };
+            
+            // 记录操作历史
+            gameData.operationHistory.push({
+                row, col, oldState: { ...oldState }
+            });
+            
+            // 执行操作
+            if (gameData.currentMode === 'fill') {
+                cell.filled = true;
+                cell.error = false;
+            } else {
+                cell.filled = false;
+                cell.error = false;
+            }
+            
+            renderGameBoard();
+            showToast(`${gameData.currentMode === 'fill' ? '染色' : '清除'}操作完成`);
+        }
+
+        // 开始倒计时
+        function startTimer() {
+            setInterval(() => {
+                if (gameData.timeLeft > 0) {
+                    gameData.timeLeft--;
+                    updateCountdown();
+                } else {
+                    showPopup('时间到！', '关卡限时结束，挑战失败！再试一次吧～');
+                }
+            }, 1000);
+        }
+
+        // 更新倒计时显示
+        function updateCountdown() {
+            const mins = Math.floor(gameData.timeLeft / 60);
+            const secs = gameData.timeLeft % 60;
+            const timeStr = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            document.getElementById('countdown').textContent = timeStr;
+        }
+
+        // 添加示例错误
+        function addSampleErrors() {
+            // 随机添加一些错误标记作为演示
+            const errorPositions = [
+                { row: 2, col: 3 },
+                { row: 5, col: 7 },
+                { row: 8, col: 2 }
+            ];
+            
+            errorPositions.forEach(pos => {
+                if (gameData.gameBoard[pos.row] && gameData.gameBoard[pos.row][pos.col]) {
+                    gameData.gameBoard[pos.row][pos.col].error = true;
+                }
+            });
+            
+            renderGameBoard();
+            showToast('检测到布局错误，请调整染色方块');
+        }
+
+        // 撤销操作
+        function undo() {
+            if (gameData.operationHistory.length === 0) {
+                showToast('没有可撤销的操作');
+                return;
+            }
+            
+            const lastOp = gameData.operationHistory.pop();
+            const cell = gameData.gameBoard[lastOp.row][lastOp.col];
+            Object.assign(cell, lastOp.oldState);
+            
+            renderGameBoard();
+            showToast('撤销成功');
+        }
+
+        // 切换模式
+        function toggleMode() {
+            gameData.currentMode = gameData.currentMode === 'fill' ? 'clear' : 'fill';
+            const modeText = gameData.currentMode === 'fill' ? '染色模式' : '清除模式';
+            showToast(`切换到${modeText}`);
+        }
+
+        // 获取提示
+        function getHint() {
+            if (gameData.diamondCount < 100) {
+                showToast('钻石不足');
+                return;
+            }
+            
+            showPopup('提示', '花费100钻石获取提示，助你突破推理瓶颈！\n\n提示内容：第3行第5列应该染色');
+        }
+
+        // 切换关卡
+        function prevLevel() {
+            if (gameData.currentLevel > 1) {
+                gameData.currentLevel--;
+                showToast(`切换到第${gameData.currentLevel}关`);
+            }
+        }
+
+        function nextLevel() {
+            gameData.currentLevel++;
+            showToast(`切换到第${gameData.currentLevel}关`);
+        }
+
+        // 显示弹窗
+        function showPopup(title, content) {
+            document.getElementById('popupTitle').textContent = title;
+            document.getElementById('popupText').textContent = content;
+            document.getElementById('popup').classList.add('show');
+        }
+
+        // 关闭弹窗
+        function closePopup() {
+            document.getElementById('popup').classList.remove('show');
+        }
+
+        // 显示提示消息
+        function showToast(message) {
+            // 创建临时提示元素
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                padding: 12px 20px;
+                border-radius: 25px;
+                z-index: 2000;
+                font-size: 14px;
+                pointer-events: none;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                document.body.removeChild(toast);
+            }, 2000);
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
